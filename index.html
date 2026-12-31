@@ -12,10 +12,14 @@
 <script>
 (async()=>{
  try{
-  const r=await fetch('game_v7.b64',{cache:'no-store'});
-  if(!r.ok)throw new Error('game_v7.b64 '+r.status);
-  const b=atob((await r.text()).replace(/\s/g,''));
-  const u=Uint8Array.from(b,c=>c.charCodeAt(0));
+  let b='';
+  for(let i=0;i<14;i++){
+    const r=await fetch('gv7_p'+String(i).padStart(2,'0')+'.txt',{cache:'no-store'});
+    if(!r.ok)throw new Error('parça '+i+' '+r.status);
+    b+=(await r.text()).replace(/\s/g,'');
+  }
+  const raw=atob(b);
+  const u=Uint8Array.from(raw,c=>c.charCodeAt(0));
   const html=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
   document.open();document.write(html);document.close();
  }catch(e){document.getElementById('boot').textContent='Yükleme hatası: '+e.message;}
