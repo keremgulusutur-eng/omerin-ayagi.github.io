@@ -1,1 +1,123 @@
-PAGE__
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1024">
+<title>ömerin ayağı — Noel Baba İstanbul</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,rgba(30,60,120,.55),rgba(5,7,15,.92) 70%)}
+#intro h1{margin:0;font-size:clamp(28px,7vw,58px);line-height:1.05;letter-spacing:.5px;text-shadow:0 0 24px rgba(255,200,90,.55),0 3px 0 #6a0d0d}
+#intro h1 span{display:block;color:#ffd66b;font-size:.62em}
+#intro p{margin:0;max-width:560px;opacity:.9;font-size:clamp(13px,3.4vw,17px);line-height:1.5}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;letter-spacing:.4px;border-radius:999px;padding:14px 30px;font-size:clamp(15px,4vw,19px);background:linear-gradient(180deg,#ffd66b,#e7a12b);color:#3a1206;box-shadow:0 6px 0 #8f5a10,0 10px 30px rgba(255,180,60,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #8f5a10}
+.btn.ghost{background:linear-gradient(180deg,#22315e,#141d3a);color:#cfe0ff;box-shadow:0 4px 0 #0a1024,0 0 0 1px rgba(255,255,255,.12) inset;padding:10px 20px;font-size:13px}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#stats{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(8,14,30,.55);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.2;min-width:62px}
+.chip b{display:block;font-size:16px;color:#ffd66b}
+#hint{position:absolute;top:max(76px,calc(env(safe-area-inset-top) + 66px));left:50%;transform:translateX(-50%);background:rgba(160,20,20,.72);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;white-space:nowrap}
+#pads{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px;pointer-events:auto}
+.pad button{border:0;border-radius:14px;background:rgba(10,18,40,.6);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:22px}
+.pad button:active{background:rgba(255,200,90,.35)}
+#boost{pointer-events:auto;align-self:center;width:86px;height:86px;border-radius:50%;border:1px solid rgba(255,210,110,.6);background:radial-gradient(circle at 40% 35%,#ffd66b,#b8650e);color:#3a1206;font-weight:800;font-size:14px}
+#err{position:fixed;left:8px;right:8px;bottom:8px;background:#300;color:#fbb;font:11px/1.4 monospace;white-space:pre-wrap;max-height:45%;overflow:auto;display:none;z-index:9;padding:6px;border-radius:8px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="intro">
+<h1>NOEL BABA İSTANBUL<span>4D · Boğaz'da kızak gezisi</span></h1>
+<p>Geyiklerine hükmet, Boğaz üzerinden ve İstanbul'un çatılarından uç. Çatılardaki bacaların üzerinden geçerken hediye otomatik bırakılır. Zaman limiti yok.</p>
+<p style="opacity:.75">Telefon: parmağını ekranda sürükle = yön ver · sağdaki düğmeler = yüksel, alçal, hızlan</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+<button class="btn" data-act="start" style="font-size:clamp(22px,6.2vw,34px);letter-spacing:2px;padding:16px 34px">ÖMERİN BABASI</button>
+</div>
+</div>
+<div id="hud">
+ <div id="stats">
+  <div class="chip">HIZ<b id="h-spd">0</b></div>
+  <div class="chip">İRTİFA<b id="h-alt">0</b></div>
+  <div class="chip">HEDİYE<b id="h-gift">40</b></div>
+  <div class="chip">PUAN<b id="h-score">0</b></div>
+ </div>
+ <div id="hint"></div>
+ <div id="pads">
+  <div class="pad">
+   <button data-k="left">◀</button><button data-k="up">▲</button><button data-k="right">▶</button>
+   <button style="visibility:hidden"></button><button data-k="down">▼</button><button style="visibility:hidden"></button>
+  </div>
+  <button id="boost" data-k="boost">HIZ</button>
+ </div>
+</div>
+<div id="err"></div>
+<script>
+window.addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+=(e.message||e.error)+' @'+(e.lineno||'')+'\n';});
+</script>
+<script>
+// ---- tiny 3D flight game: Istanbul skyline, sleigh, deer, gifts ----
+const G={w:innerWidth,h:innerHeight,dpr:1,gl:null};
+const S={running:false,t:0,score:0,gifts:40,delivered:0,day:0.9,boost:0};
+const sleigh={p:[0,42,0],yaw:0,pitch:0,roll:0,spd:38,deer:[]};
+const cam=[0,0,0],keys=new Set(),BTN={left:false,right:false,up:false,down:false,boost:false};
+const mesh={},obj=[];
+let prog={};
+function mat4(v){return new Float32Array(v);}
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function persp(f,a,n,fa){const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/a;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o;}
+function look(e,t,u){const z=norm([e[0]-t[0],e[1]-t[1],e[2]-t[2]]),x=norm([u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]]),y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]);}
+function norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}
+function trs(p,yaw,pitch,roll,sc){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll),s=sc||1;
+ const a00=cy*cr+sy*sp*sr,a01=-cy*sr+sy*sp*cr,a02=sy*cp,a10=cp*sr,a11=cp*cr,a12=-sp,a20=-sy*cr+cy*sp*sr,a21=sy*sr+cy*sp*cr,a22=cy*cp;
+ return new Float32Array([a00*s,a10*s,a20*s,0,a01*s,a11*s,a21*s,0,a02*s,a12*s,a22*s,0,p[0],p[1],p[2],1]);}
+function box(w,h,d,x,y,z,col){const g=[];const v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];const f=[[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[3,2,6,7],[0,1,5,4]];for(const q of f)for(const i of q){g.push(v[i][0]*w/2+x,v[i][1]*h/2+y,v[i][2]*d/2+z,col[0],col[1],col[2]);}obj.push({g,pos:[0,0,0],yaw:0,pitch:0,roll:0,sc:1});}
+const VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;layout(location=1) in vec3 aCol;uniform mat4 uVP;uniform mat4 uM;out vec3 vC;void main(){gl_Position=uVP*uM*vec4(aPos,1.0);vC=aCol;}`;
+const FS=`#version 300 es
+precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.0);}`;
+function initGL(){const c=document.getElementById('c');const gl=c.getContext('webgl2');if(!gl)return null;const p=gl.createProgram();for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s);}gl.linkProgram(p);prog={p,uM:gl.getUniformLocation(p,'uM'),uVP:gl.getUniformLocation(p,'uVP')};G.gl=gl;return gl;}
+function upMesh(g){const gl=G.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindVertexArray(null);return vao;}
+function boot(){const gl=initGL();if(!gl)return;resize();addEventListener('resize',resize);
+ // scene: ground + city blocks + sleigh
+ box(4000,1,4000,0,-3,0,[0.10,0.12,0.16]);
+ for(let i=0;i<120;i++){const x=(Math.random()-0.5)*1400,z=(Math.random()-0.5)*1400,h=20+Math.random()*120;box(30+Math.random()*30,h,30+Math.random()*30,x,h/2-2,z,[0.35+Math.random()*0.3,0.28+Math.random()*0.2,0.2+Math.random()*0.15]);}
+ box(8,2,14,0,0,0,[0.7,0.1,0.1]); // sleigh
+ box(4,4,4,0,4,0,[0.9,0.7,0.55]); // santa
+ for(let i=0;i<4;i++)box(3,3,6,0,0,-14-i*8,[0.4,0.28,0.16]); // deer
+ for(const o of obj)o.vao=upMesh(o.g);
+ // input
+ const c=document.getElementById('c');let px=0,py=0,down=false;
+ c.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY;c.setPointerCapture(e.pointerId);});
+ c.addEventListener('pointermove',e=>{if(!down)return;const dx=(e.clientX-px)/innerWidth;px=e.clientX;py=e.clientY;sleigh.yaw-=dx*3;sleigh.pitch=Math.max(-0.6,Math.min(0.6,sleigh.pitch-e. MovementY*0.004));});
+ c.addEventListener('pointerup',()=>down=false);
+ addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();BTN[k]=true;});b.addEventListener('pointerup',()=>BTN[k]=false);});
+ document.querySelector('[data-act="start"]').addEventListener('click',()=>{S.running=true;document.getElementById('intro').style.display='none';document.getElementById('hud').style.display='block';});
+ requestAnimationFrame(frame);}
+function resize(){const c=document.getElementById('c');const d=Math.min(devicePixelRatio||1,2);G.dpr=d;c.width=Math.floor(innerWidth*d);c.height=Math.floor(innerHeight*d);G.w=c.width;G.h=c.height;const gl=G.gl;if(gl)gl.viewport(0,0,G.w,G.h);}
+let last=0;
+function frame(ts){const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;S.t+=dt;
+ if(S.running){const sp=(keys.has('shift')||BTN.boost?80:38);sleigh.spd=sp;const f=[Math.sin(sleigh.yaw),Math.sin(sleigh.pitch),Math.cos(sleigh.yaw)];sleigh.p[0]+=f[0]*sp*dt;sleigh.p[1]=Math.max(8,sleigh.p[1]+f[1]*sp*dt*0.5);sleigh.p[2]+=f[2]*sp*dt;
+  if(keys.has('arrowleft')||keys.has('a')||BTN.left)sleigh.yaw+=1.2*dt;if(keys.has('arrowright')||keys.has('d')||BTN.right)sleigh.yaw-=1.2*dt;if(keys.has('arrowup')||keys.has('w')||BTN.up)sleigh.pitch=Math.min(0.6,sleigh.pitch+0.6*dt);if(keys.has('arrowdown')||keys.has('s')||BTN.down)sleigh.pitch=Math.max(-0.6,sleigh.pitch-0.6*dt);
+  document.getElementById('h-spd').textContent=Math.round(sleigh.spd*3.6);document.getElementById('h-alt').textContent=Math.round(sleigh.p[1]);document.getElementById('h-gift').textContent=S.gifts;document.getElementById('h-score').textContent=S.score;
+ }
+ const gl=G.gl;if(!gl){requestAnimationFrame(frame);return;}
+ gl.clearColor(0.02,0.04,0.10,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ const w=G.w,h=G.h;gl.viewport(0,0,w,h);
+ const back=[sleigh.p[0]-Math.sin(sleigh.yaw)*26,sleigh.p[1]+9,sleigh.p[2]-Math.cos(sleigh.yaw)*26];cam[0]=cam[0]+(back[0]-cam[0])*0.1;cam[1]=cam[1]+(back[1]-cam[1])*0.1;cam[2]=cam[2]+(back[2]-cam[2])*0.1;
+ if(!cam[0]&&!cam[1]&&!cam[2]){cam[0]=back[0];cam[1]=back[1];cam[2]=back[2];}
+ const vp=mul(persp(1.0,w/h,0.5,3000),look(cam,[sleigh.p[0]+Math.sin(sleigh.yaw)*30,sleigh.p[1],sleigh.p[2]+Math.cos(sleigh.yaw)*30],[0,1,0]));
+ gl.useProgram(prog.p);gl.uniformMatrix4fv(prog.uVP,false,vp);
+ const m0=trs(sleigh.p,sleigh.yaw,sleigh.pitch,0,1);
+ for(let i=0;i<obj.length;i++){const o=obj[i];let m=mat4([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);if(i<3)m=m0;gl.uniformMatrix4fv(prog.uM,false,m);gl.bindVertexArray(o.vao);gl.drawArrays(gl.TRIANGLES,0,o.g.length/6);}
+ gl.bindVertexArray(null);requestAnimationFrame(frame);}
+addEventListener('load',boot);
+</script>
+</body>
+</html>
