@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a1024">
-<title>Ömerin Ayağı — Noel Baba İstanbul</title>
+<title>9-B'nin Hediyelerini Dağıt! — Noel Baba İstanbul</title>
 <style>html,body{margin:0;height:100%;background:#05070f;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:.85;text-align:center;padding:24px;white-space:pre-line}</style>
 </head>
 <body>
@@ -12,9 +12,9 @@
 <script>
 (async()=>{
  try{
-  const parts=[];
-  for(let i=0;i<8;i++){const r=await fetch('G'+i+'.txt',{cache:'no-store'});if(!r.ok)throw new Error('G'+i+' '+r.status);parts.push((await r.text()).replace(/\s/g,''));}
-  const b=atob(parts.join(''));
+  const r=await fetch('game_v7.b64',{cache:'no-store'});
+  if(!r.ok)throw new Error('game_v7.b64 '+r.status);
+  const b=atob((await r.text()).replace(/\s/g,''));
   const u=Uint8Array.from(b,c=>c.charCodeAt(0));
   const html=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
   document.open();document.write(html);document.close();
