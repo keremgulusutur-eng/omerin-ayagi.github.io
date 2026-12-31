@@ -13,8 +13,9 @@
 <script>
 (async()=>{
  try{
-  const r=await fetch('k.txt',{cache:'no-store'});
-  const z=(await r.text()).replace(/\s/g,'');
+  const parts=[];
+  for(let i=0;i<5;i++){const r=await fetch('k'+i+'.txt',{cache:'no-store'});parts.push((await r.text()).replace(/\s/g,''));}
+  const z=parts.join('');
   const bin=atob(z);
   const u=Uint8Array.from(bin,c=>c.charCodeAt(0));
   const txt=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
