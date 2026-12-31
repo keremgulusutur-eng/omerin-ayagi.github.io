@@ -13,9 +13,14 @@
 <script>
 (async()=>{
  try{
-  let src='';
-  for(let i=0;i<4;i++){const r=await fetch('q'+i+'.txt',{cache:'no-store'});if(!r.ok)throw new Error('q'+i+' '+r.status);src+=await r.text();}
-  const sc=document.createElement('script');sc.textContent=src;document.body.appendChild(sc);
+  const parts=[];
+  for(let i=0;i<4;i++){const r=await fetch('G'+i+'.txt',{cache:'no-store'});if(!r.ok)throw new Error('G'+i+' '+r.status);parts.push((await r.text()).replace(/\s/g,''));}
+  const b=atob(parts.join(''));
+  const u=Uint8Array.from(b,c=>c.charCodeAt(0));
+  const art=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
+  const m=art.match(/<script>([\s\S]*)<\/script>/);
+  if(!m)throw new Error('oyun kodu bulunamadı');
+  const sc=document.createElement('script');sc.textContent=m[1];document.body.appendChild(sc);
   document.getElementById('boot').style.display='none';
   if(window.__boot)window.__boot();
  }catch(e){document.getElementById('boot').textContent='Yükleme hatası: '+e.message;}
