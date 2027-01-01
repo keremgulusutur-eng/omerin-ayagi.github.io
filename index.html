@@ -1,31 +1,19 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#050b1a">
-<title>9-B'nin Hediyelerini Dağıt! — Noel Baba İstanbul</title>
-<style>html,body{margin:0;height:100%;background:#050b1a;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:.9;text-align:center;padding:24px;white-space:pre-line}</style>
-</head>
-<body>
-<div id="boot">Oyun yükleniyor...</div>
+<meta name="theme-color" content="#05070f"><title>9-B'nin Hediyelerini Dağıt! — Noel Baba İstanbul</title>
+<style>html,body{margin:0;height:100%;background:#05070f;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1.5;text-align:center;padding:24px;white-space:pre-line}</style></head>
+<body><div id="boot">Oyun yükleniyor...</div>
 <script>
-(async()=>{
- try{
-  let b='';
-  for(let i=0;i<5;i++){
-    const r=await fetch('nb_p0'+i+'.txt',{cache:'no-store'});
-    if(!r.ok)throw new Error('parça '+i+' '+r.status);
-    b+=(await r.text()).trim();
-  }
-  const raw=atob(b);
-  const u=Uint8Array.from(raw,c=>c.charCodeAt(0));
-  const html=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
+var NAMES=["pg00.txt","pg01.txt","pg02.txt","pg03.txt","pg04.txt","pg05.txt","pg06.txt","pg07.txt","pg08.txt","pg09.txt","pg10.txt","pg11.txt","pg12.txt","pg13.txt","pg14.txt","pg15.txt","pg16.txt","pg17.txt","pg18.txt","pg19.txt","pg20.txt","pg21.txt","pg22.txt","pg23.txt","pg24.txt","pg25.txt","pg26.txt","pg27.txt","pg28.txt","pg29.txt","pg30.txt","pg31.txt","pg32.txt","pg33.txt","pg34.txt","pg35.txt","pg36.txt","pg37.txt","pg38.txt","pg39.txt","pg40.txt","pg41.txt"];
+(async function(){var el=document.getElementById('boot');
+ try{var b='';
+  for(var i=0;i<NAMES.length;i++){el.textContent='Oyun yükleniyor... '+Math.round(i/NAMES.length*100)+'%';
+   var r=await fetch(NAMES[i],{cache:'no-store'});if(!r.ok)throw new Error(NAMES[i]+' '+r.status);
+   b+=(await r.text()).replace(/\s/g,'');}
+  var raw=atob(b),u=new Uint8Array(raw.length);for(var j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);
+  var html=await new Response(new Response(u).body.pipeThrough(new DecompressionStream('gzip'))).text();
   document.open();document.write(html);document.close();
- }catch(e){
-  document.getElementById('boot').textContent='Yükleme hatası: '+e.message;
- }
+ }catch(e){el.textContent='Yükleme hatası: '+e.message;}
 })();
-</script>
-</body>
-</html>
+</script></body></html>
